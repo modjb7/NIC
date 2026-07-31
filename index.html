@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>இலங்கை அடையாள அட்டை → பிறந்த தேதி</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --accent2: #fbbf24;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --error: #f87171;
+    --success: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    font-family: 'Noto Sans Tamil', 'Segoe UI', system-ui, sans-serif;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  h1 {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+  h2 {
+    font-size: 1.05rem;
+    color: var(--accent2);
+    margin-top: 32px;
+    margin-bottom: 4px;
+    border-top: 1px solid #334155;
+    padding-top: 24px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  input, select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: var(--text);
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+  }
+  input#nicInput { text-transform: uppercase; letter-spacing: 1px; }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover { background: #0ea5e9; }
+  button.secondary { background: var(--accent2); }
+  button.secondary:hover { background: #f59e0b; }
+  button.sponsor {
+    background: transparent;
+    border: 1px dashed var(--muted);
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.85rem;
+  }
+  button.sponsor:hover { border-color: var(--accent); color: var(--accent); }
+  .result {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #1f2937;
+    font-size: 0.93rem;
+    gap: 12px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row span:first-child { color: var(--muted); }
+  .result-row span:last-child { font-weight: 600; text-align: right; }
+  .error-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    background: rgba(248,113,113,0.1);
+    border: 1px solid var(--error);
+    color: var(--error);
+    display: none;
+    font-size: 0.88rem;
+  }
+  .error-box.show { display: block; }
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  footer {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>🇱🇰 அடையாள அட்டை → பிறந்த தேதி</h1>
+    <p class="sub">பழைய (9 இலக்கங்கள் + V/X) அல்லது புதிய (12 இலக்கங்கள்) இலங்கை தேசிய அடையாள அட்டை எண்ணை கீழே உள்ளிடவும்.</p>
+
+    <input type="text" id="nicInput" placeholder="" maxlength="12" />
+    <button onclick="calculate()">பிறந்த தேதியைக் கண்டறியவும்</button>
+
+    <div class="result" id="result">
+      <div class="result-row"><span>அட்டை வகை</span><span id="formatType"></span></div>
+      <div class="result-row"><span>பிறந்த தேதி</span><span id="birthDate"></span></div>
+      <div class="result-row"><span>கிழமை</span><span id="weekday"></span></div>
+      <div class="result-row"><span>பாலினம்</span><span id="gender"></span></div>
+      <div class="result-row"><span>தோராயமான வயது</span><span id="age"></span></div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <h2>🔄 பிறந்த தேதியிலிருந்து அடையாள அட்டை மாதிரி</h2>
+    <p class="sub">குறிப்பு: அடையாள அட்டையின் கடைசி இலக்கங்கள் (சீரியல் எண்) அரசாங்கத்தால் தனித்தனியாக வழங்கப்படுவதால், அவற்றை கணக்கிட முடியாது. இது பிறந்த தேதி மற்றும் பாலினத்தின் அடிப்படையில் அமையும் "மாதிரி"யை மட்டுமே காட்டும்.</p>
+
+    <input type="date" id="dobInput" />
+    <select id="genderSelect">
+      <option value="male">ஆண்</option>
+      <option value="female">பெண்</option>
+    </select>
+    <button class="secondary" onclick="reverseCalculate()">அட்டை மாதிரியைக் கண்டறியவும்</button>
+
+    <div class="result" id="reverseResult">
+      <div class="result-row"><span>புதிய அட்டை மாதிரி (12 இலக்கம்)</span><span id="newPattern"></span></div>
+      <div class="result-row"><span>பழைய அட்டை மாதிரி (9 இலக்கம்)</span><span id="oldPattern"></span></div>
+    </div>
+    <div class="note">X = தெரியாத சீரியல் இலக்கங்கள். பழைய வடிவம் 1900–1999 பிறந்தவர்களுக்கு மட்டுமே பொருந்தும்.</div>
+
+    <div class="error-box" id="reverseErrorBox"></div>
+
+    <button class="sponsor" onclick="window.open('https://omg10.com/4/11432960', '_blank')">
+      🔗 NIC Photo பார்வையிட
+    </button>
+
+    <footer>அனைத்து கணக்கீடுகளும் உங்கள் சாதனத்திலேயே நடைபெறுகின்றன — எந்த தகவலும் அனுப்பப்படாது.</footer>
+  </div>
+
+<script>
+const weekdaysTamil = ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"];
+
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+}
+
+function dayOfYearToDate(year, dayOfYear) {
+  const date = new Date(year, 0, 1);
+  date.setDate(date.getDate() + (dayOfYear - 1));
+  return date;
+}
+
+function dateToDayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 1);
+  const diff = date - start;
+  return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
+}
+
+function calculate() {
+  const raw = document.getElementById('nicInput').value.trim().toUpperCase();
+  const resultBox = document.getElementById('result');
+  const errorBox = document.getElementById('errorBox');
+  resultBox.classList.remove('show');
+  errorBox.classList.remove('show');
+
+  let year, dayOfYear, formatLabel;
+
+  if (/^\d{9}[VX]$/.test(raw)) {
+    formatLabel = "பழையது (9 இலக்கம்)";
+    const yy = parseInt(raw.substring(0, 2), 10);
+    dayOfYear = parseInt(raw.substring(2, 5), 10);
+    year = 1900 + yy;
+  } else if (/^\d{12}$/.test(raw)) {
+    formatLabel = "புதியது (12 இலக்கம்)";
+    year = parseInt(raw.substring(0, 4), 10);
+    dayOfYear = parseInt(raw.substring(4, 7), 10);
+  } else {
+    errorBox.textContent = "தவறான அடையாள அட்டை எண். 9 இலக்கங்கள் + V/X அல்லது 12 இலக்கங்களை பயன்படுத்தவும்.";
+    errorBox.classList.add('show');
+    return;
+  }
+
+  let gender = "ஆண்";
+  if (dayOfYear > 500) {
+    gender = "பெண்";
+    dayOfYear -= 500;
+  }
+
+  const maxDay = isLeapYear(year) ? 366 : 365;
+  if (dayOfYear < 1 || dayOfYear > maxDay) {
+    errorBox.textContent = "அடையாள அட்டையில் உள்ள நாள் எண் தவறானது — மீண்டும் சரிபார்க்கவும்.";
+    errorBox.classList.add('show');
+    return;
+  }
+
+  const birthDate = dayOfYearToDate(year, dayOfYear);
+
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const m = today.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+
+  const dd = String(birthDate.getDate()).padStart(2, '0');
+  const mm = String(birthDate.getMonth() + 1).padStart(2, '0');
+  const yyyy = birthDate.getFullYear();
+
+  document.getElementById('formatType').textContent = formatLabel;
+  document.getElementById('birthDate').textContent = `${dd}/${mm}/${yyyy}`;
+  document.getElementById('weekday').textContent = weekdaysTamil[birthDate.getDay()];
+  document.getElementById('gender').textContent = gender;
+  document.getElementById('age').textContent = age + " வயது";
+  resultBox.classList.add('show');
+}
+
+function reverseCalculate() {
+  const dobVal = document.getElementById('dobInput').value;
+  const gender = document.getElementById('genderSelect').value;
+  const resultBox = document.getElementById('reverseResult');
+  const errorBox = document.getElementById('reverseErrorBox');
+  resultBox.classList.remove('show');
+  errorBox.classList.remove('show');
+
+  if (!dobVal) {
+    errorBox.textContent = "தயவுசெய்து பிறந்த தேதியை தேர்ந்தெடுக்கவும்.";
+    errorBox.classList.add('show');
+    return;
+  }
+
+  const dob = new Date(dobVal + 'T00:00:00');
+  let dayOfYear = dateToDayOfYear(dob);
+  const year = dob.getFullYear();
+
+  if (gender === 'female') dayOfYear += 500;
+  const dayStr = String(dayOfYear).padStart(3, '0');
+
+  // New format (12 digit): YYYY DDD XXXXX
+  const newPattern = `${year}${dayStr}XXXXX`;
+
+  // Old format only valid for 1900-1999
+  let oldPattern = "பொருந்தாது (1900-1999 க்கு மட்டும்)";
+  if (year >= 1900 && year <= 1999) {
+    const yy = String(year - 1900).padStart(2, '0');
+    oldPattern = `${yy}${dayStr}XXXXV/X`;
+  }
+
+  document.getElementById('newPattern').textContent = newPattern;
+  document.getElementById('oldPattern').textContent = oldPattern;
+  resultBox.classList.add('show');
+}
+
+document.getElementById('nicInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') calculate();
+});
+</script>
+</body>
+</html>
